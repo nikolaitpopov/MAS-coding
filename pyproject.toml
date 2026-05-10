@@ -1,0 +1,34 @@
+[project]
+name = "mas-coding"
+version = "0.1.0"
+description = "Multi-agent development system: Builder → Reviewer → Human (Telegram) → Deployer"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.30.0",
+    "langgraph>=0.2.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "mcp>=1.0.0",
+    "aiogram>=3.7.0",        # Telegram bot
+    "fastapi>=0.115.0",      # HTTP entry point + Telegram webhook
+    "uvicorn>=0.30.0",       # ASGI server
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",         # FastAPI test client
+    "ruff>=0.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

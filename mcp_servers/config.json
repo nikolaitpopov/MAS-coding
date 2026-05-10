@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "description": "Read/write files in the target workspace"
+    },
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git"],
+      "description": "git diff, log, status, commit, push"
+    },
+    "shell": {
+      "command": "uvx",
+      "args": ["mcp-server-shell"],
+      "description": "Run linters, tests, and SSH deploy commands"
+    }
+  }
+}

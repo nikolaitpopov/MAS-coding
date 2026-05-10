@@ -1,0 +1,34 @@
+INFO:     Started server process [117728]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55436 - "POST /run HTTP/1.1" 200 OK
+Secure MCP Filesystem Server running on stdio
+Client does not support MCP Roots, using allowed directories set from server args: [ '/root/des-scheduling/DES-Scheduling-Prototype' ]
+Task exception was never retrieved
+future: <Task finished name='Task-6' coro=<_run_graph() done, defined at /root/mas-coding/src/mas_coding/server.py:37> exception=NotImplementedError("Unsupported message type: <class 'openai.types.chat.chat_completion_message.ChatCompletionMessage'>\nFor troubleshooting, visit: https://docs.langchain.com/oss/python/langchain/errors/MESSAGE_COERCION_FAILURE ")>
+Traceback (most recent call last):
+  File "/root/mas-coding/src/mas_coding/server.py", line 42, in _run_graph
+    await graph.ainvoke(state, config={"configurable": {"thread_id": thread_id}})
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/pregel/main.py", line 3535, in ainvoke
+    async for chunk in self.astream(
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/pregel/main.py", line 3199, in astream
+    loop.after_tick()
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/pregel/_loop.py", line 589, in after_tick
+    self.updated_channels = apply_writes(
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/pregel/_algo.py", line 297, in apply_writes
+    if channels[chan].update(vals) and next_version is not None:
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/channels/binop.py", line 122, in update
+    self.value = self.operator(self.value, value)
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/graph/message.py", line 46, in _add_messages
+    return func(left, right, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/langgraph/graph/message.py", line 200, in add_messages
+    for m in convert_to_messages(right)
+  File "/usr/local/lib/python3.10/dist-packages/langchain_core/messages/utils.py", line 752, in convert_to_messages
+    return [_convert_to_message(m) for m in messages]
+  File "/usr/local/lib/python3.10/dist-packages/langchain_core/messages/utils.py", line 752, in <listcomp>
+    return [_convert_to_message(m) for m in messages]
+  File "/usr/local/lib/python3.10/dist-packages/langchain_core/messages/utils.py", line 730, in _convert_to_message
+    raise NotImplementedError(msg)
+NotImplementedError: Unsupported message type: <class 'openai.types.chat.chat_completion_message.ChatCompletionMessage'>
+For troubleshooting, visit: https://docs.langchain.com/oss/python/langchain/errors/MESSAGE_COERCION_FAILURE 
