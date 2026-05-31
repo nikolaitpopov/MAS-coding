@@ -1,5 +1,5 @@
 from typing import Optional
-from typing_extensions import TypedDict
+from typing_extensions import TypedDict, NotRequired
 
 
 class AgentState(TypedDict):
@@ -18,7 +18,7 @@ class AgentState(TypedDict):
 
     # ── Human gate ───────────────────────────────────────────────────────────
     human_approved: bool
-    telegram_message_id: int         # message_id of the approval message in Telegram
+    telegram_message_id: int     # message_id of the approval message in Telegram
 
     # ── Deploy ───────────────────────────────────────────────────────────────
     deploy_result: Optional[dict]  # {status, url, logs, deployed_at}

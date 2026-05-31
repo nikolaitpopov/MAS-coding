@@ -9,6 +9,7 @@ from ..config import config
 from ..state import AgentState
 from ..tools.mcp_client import mcp_session, list_tools, call_tool
 from ..tools.registry import make_servers, AGENT_SERVERS
+from ..tools.notify import tg, md_escape
 
 SYSTEM_PROMPT = """You are a senior code reviewer (Reviewer).
 
@@ -35,6 +36,32 @@ Output format (last message, always valid JSON):
 
 
 async def reviewer_node(state: AgentState) -> dict:
+    await tg(f"🔍 *Reviewer запущен*\nПроверяю {len(state.get('artifacts', []))} файл(ов)...")
+
+    try:
+        result = await _reviewer_node(state)
+    except Exception as exc:
+        await tg(f"❌ *Reviewer — ошибка*\n`{exc}`")
+        raise
+
+    verdict = result["review_result"]
+    feedback = result["review_feedback"]
+    summary = feedback.get("summary", "")
+
+    if verdict == "APPROVED":
+        await tg(f"✅ *Reviewer — APPROVED*\n{md_escape(summary)}")
+    else:
+        issues = feedback.get("issues", [])
+        issues_text = "\n".join(
+            f"  • `{i.get('file', '?')}:{i.get('line', '?')}` — {md_escape(i.get('description', ''))}"
+            for i in issues[:5]
+        ) or "  (без деталей)"
+        await tg(f"🔴 *Reviewer — REJECTED*\n{md_escape(summary)}\n\n*Проблемы:*\n{issues_text}")
+
+    return result
+
+
+async def _reviewer_node(state: AgentState) -> dict:
     client = OpenAI(
         api_key=config.aitunnel_api_key,
         base_url=config.aitunnel_base_url,
@@ -45,15 +72,15 @@ async def reviewer_node(state: AgentState) -> dict:
         {
             "role": "user",
             "content": (
-                f"Target workspace: {state['target_workspace']}\n"
-                f"Spec file: {state['target_claude_md']}\n"
-                f"Files changed by Builder: {json.dumps(state['artifacts'])}\n\n"
+                f"Target workspace: {state.get('target_workspace', '')}\n"
+                f"Spec file: {state.get('target_claude_md', '')}\n"
+                f"Files changed by Builder: {json.dumps(state.get('artifacts', []))}\n\n"
                 "Get the git diff and review all changes against the spec."
             ),
         },
     ]
 
-    servers = make_servers(state["target_workspace"])
+    servers = make_servers(state.get("target_workspace", ""))
     async with mcp_session(servers["filesystem"]) as fs:
         async with mcp_session(servers["git"]) as git:
             sessions = {"filesystem": fs, "git": git}
@@ -61,13 +88,19 @@ async def reviewer_node(state: AgentState) -> dict:
             for name in AGENT_SERVERS["reviewer"]:
                 all_tools.extend(await list_tools(sessions[name]))
 
-            while True:
-                response = client.chat.completions.create(
+            max_iterations = 8
+            iteration = 0
+            while iteration < max_iterations:
+                call_kwargs = dict(
                     model=config.reviewer_model,
                     max_tokens=4096,
-                    tools=all_tools,
                     messages=messages,
                 )
+                if all_tools:
+                    call_kwargs["tools"] = all_tools
+                response = client.chat.completions.create(**call_kwargs)
+                iteration += 1
+                print(f"[Reviewer] iteration {iteration}/{max_iterations}, finish_reason={response.choices[0].finish_reason}", flush=True)
 
                 choice = response.choices[0]
                 messages.append(choice.message)
